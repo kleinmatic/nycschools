@@ -92,8 +92,9 @@ TABLES: dict[str, str] = {
     "total-cohort-regents-exams": "Total Cohort Regents Exams",
 }
 
-#: Prefix of ENTITY_CD / BEDS code for NYC public schools.
-NYC_BEDS_PREFIX = "33"
+#: Two-digit BEDS prefixes for NYC public schools — one per borough's NYS
+#: county code: 31 Manhattan, 32 Bronx, 33 Brooklyn, 34 Queens, 35 Staten Island.
+NYC_BEDS_PREFIXES = ("31", "32", "33", "34", "35")
 
 _MDB_INSTALL_HINT = (
     "mdbtools is required to read the NYSED Report Card Database. "
@@ -294,7 +295,8 @@ def load_table(
         df = pd.read_feather(feather)
 
     if nyc_only and "ENTITY_CD" in df.columns:
-        df = df[df["ENTITY_CD"].astype(str).str.startswith(NYC_BEDS_PREFIX)].reset_index(drop=True)
+        prefixes = df["ENTITY_CD"].astype(str).str[:2]
+        df = df[prefixes.isin(NYC_BEDS_PREFIXES)].reset_index(drop=True)
 
     return df
 
